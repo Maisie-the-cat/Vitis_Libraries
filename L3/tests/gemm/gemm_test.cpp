@@ -46,13 +46,13 @@ bool compareGemm(short* a, short* b, short* c){
   for(int row = 0; row < m; row++){ 
     for(int col = 0; col < n; col++){
       if (goldenC[IDX2R(row,col,n)]!=c[IDX2R(row,col,n)]){
+        cout<<"golden result "<<goldenC[IDX2R(row,col,n)]<<" is not equal to fpga result "<<c[IDX2R(row,col,n)]<<"\n";
         l_check = false;
       }
     }
   }
   return l_check;
 }
-
 
 int main(int argc, char **argv) {
   unsigned int l_argIdx = 1;
@@ -64,13 +64,13 @@ int main(int argc, char **argv) {
   b = ( short *) malloc (k*n* sizeof ( short )); 
   c = ( short *) malloc (m*n* sizeof ( short )); 
 
-  int ind = 11;
+  int ind = 1;
   for( i = 0; i<  m; i ++){ 
     for( j = 0; j < k; j ++){ 
       a[ IDX2R (i,j,k )]=( short ) ind++; 
     } 
   } 
-  ind = 11;
+  ind = 1;
   for( i = 0; i<  k; i ++){ 
     for( j = 0; j < n; j ++){ 
       b[ IDX2R (i,j,n )]=( short ) ind++; 
