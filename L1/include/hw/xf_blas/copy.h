@@ -60,6 +60,9 @@ namespace blas {
     hls::stream<WideType<t_DataType, t_ParEntries, t_DataWidth> > &p_x,
     hls::stream<WideType<t_DataType, t_ParEntries, t_DataWidth> > &p_y
   ) {
+    #pragma HLS DATA_PACK variable=p_x
+    #pragma HLS DATA_PACK variable=p_y
+    
     #ifndef __SYNTHESIS__
     assert((p_n % t_ParEntries) == 0);
     #endif
