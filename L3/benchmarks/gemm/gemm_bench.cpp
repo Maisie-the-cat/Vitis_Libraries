@@ -16,7 +16,7 @@
 
 
 /*
- * usage: ./gemm_per_test.exe PATH_TO_XCLBIN/gemx.xclbin PATH_TO_XCLBIN/config_info.dat
+ * usage: ./gemm_bench.exe PATH_TO_XCLBIN/gemx.xclbin PATH_TO_XCLBIN/config_info.dat
  * 
  */
 
@@ -85,8 +85,8 @@ int main(int argc, char **argv) {
   
   if (argc < 3){
     cerr << " usage: \n"
-         << " gemx_perf_test.exe gemx.xclbin config_info.dat m k n\n"
-         << " gemx_perf_test.exe gemx.xclbin config_info.dat\n";
+         << " gemm_bench.exe gemx.xclbin config_info.dat m k n\n"
+         << " gemm_bench.exe gemx.xclbin config_info.dat\n";
     return EXIT_FAILURE; 
   }
   unsigned int l_argIdx = 1;
@@ -110,7 +110,7 @@ int main(int argc, char **argv) {
     cout<<"Read custom sizes of matrix: ("<<m<<", "<<k<<", "<<n<<")\n";
   }
 
-  string data_dir("./data/");
+  string data_dir("./data/float/");
   if (argc >= 7){
     data_dir = (string) argv[l_argIdx++];
     cout<<"Read custom data directory: "<<data_dir<<endl;
@@ -223,7 +223,7 @@ int main(int argc, char **argv) {
     cout<<"\n";
   }
   
-  if (compareGemm(c,goldenC,m,k,n)){
+  if (compareGemm(c,goldenC,m,n)){
     cout<<"Test passed!\n";
   }else{
     cout<<"Test failed!\n";
