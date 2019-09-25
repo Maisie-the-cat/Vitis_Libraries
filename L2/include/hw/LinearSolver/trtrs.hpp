@@ -22,10 +22,6 @@
 #ifndef _XF_SOLVER_TRTRS_HPP_
 #define _XF_SOLVER_TRTRS_HPP_
 
-#include "ap_fixed.h"
-#include "hls_math.h"
-#include <stdint.h>
-
 namespace xf {
 namespace solver {
 namespace internal_trtrs {
@@ -87,15 +83,15 @@ Loop_row:
  * The maximum matrix size supported in FPGA is templated by NMAX.
  *
  * @tparam T data type (support float and double)
- * @tparam NMAX number of maximum matrix size
- * @tparam NCU number of compute unit
- * @param[in] m number of symmetric matrix's real size
- * @param[in,out] A input matrix of size \f$m \times m\f$
- * @param[in] b number of matrix B column
- * @param[in,out] B input matrix of b, and output of x
+ * @tparam NMAX maximum number of rows/columns of input matrix
+ * @tparam NCU number of computation unit
+ * @param[in] m number of rows/cols of matrix A
+ * @param[in,out] A input matrix of size \f$n \times n\f$
+ * @param[in] b number of columns of matrix B
+ * @param[in,out] B input matrix of size \f$b \times n\f$, and overwritten by the output matrix x
  * @param[in] lda leading dimention of input matrix A
  * @param[in] ldb leading dimention of input matrix B
- * @param[out] info return value, if info=0, the Triangular Solver is successful
+ * @param[out] info output info (unused)
  */
 
 template <typename T, int NMAX, int NCU>
@@ -139,4 +135,4 @@ void trtrs(char uplo, int m, T* A, int b, T* B, int lda, int ldb, int& info) {
 
 } // namespace solver
 } // namespace xf
-#endif //#ifndef XF_SOLVENCU_POTNCUF_HPP
+#endif

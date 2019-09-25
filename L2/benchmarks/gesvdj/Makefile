@@ -210,8 +210,6 @@ kernel_gesvdj_0_VPP_CFLAGS += \
   --sp kernel_gesvdj_0_1.dataV:bank0 \
   --sp kernel_gesvdj_0_1.sigma:bank0
 CXXFLAGS += -DUSE_DDR
-else
-$(warning Unsupported platform $(XPLATFORM))
 endif
 
 XFREQUENCY := 300

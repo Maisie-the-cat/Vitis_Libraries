@@ -38,5 +38,5 @@ extern "C" void kernel_gesvdj_0(
 
     //  // Calling for svd core function
     int info;
-    xf::solver::gesvdj<double, NA, 1>(NA, dataA, NA, sigma, dataU, NA, dataV, NA, info);
+    xf::solver::gesvdj<double, NA, 4>(matrixSize, dataA, matrixSize, sigma, dataU, matrixSize, dataV, matrixSize, info);
 }
