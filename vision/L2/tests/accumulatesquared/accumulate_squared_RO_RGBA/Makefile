@@ -198,7 +198,7 @@ XFREQUENCY 		:= 300
 XCLBIN_NAME 	:= krnl_accumulatesquared
 KER_NAME    	:= accumulatesquared:xf_accumulate_squared_accel.cpp
 
-VPP_CFLAGS  	+=  -I. -I$(XF_LIB_DIR)/../L1/include
+VPP_CFLAGS  	+=  -I. -I$(XF_LIB_DIR)/L1/include
 VPP_CFLAGS  	+= -D__SDSVHLS__ -DHLS_NO_XIL_FPO_LIB
 
 
