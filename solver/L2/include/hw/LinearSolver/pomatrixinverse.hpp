@@ -22,10 +22,6 @@
 #ifndef _XF_SOLVER_POMATRIXINVERSE_HPP_
 #define _XF_SOLVER_POMATRIXINVERSE_HPP_
 
-#include "ap_fixed.h"
-#include "hls_math.h"
-#include <stdint.h>
-
 namespace xf {
 namespace solver {
 namespace internal_pomi {
@@ -243,12 +239,12 @@ Loop_col:
  * The maximum matrix size supported in FPGA is templated by NMAX.
  *
  * @tparam T data type (support float and double)
- * @tparam NMAX number of maximum matrix size
- * @tparam NCU number of compute unit
- * @param[in] m number of symmetric matrix's real size
- * @param[in,out] A input matrix of size \f$m \times m\f$
+ * @tparam NMAX maximum number of rows/columns of input matrix
+ * @tparam NCU number of computation unit
+ * @param[in] m number of rows/cols of matrix A
+ * @param[in,out] A input matrix of size \f$n \times n\f$
  * @param[in] lda leading dimention of input matrix A
- * @param[out] info return value, if info=0, the Cholesky factorization is successful
+ * @param[out] info output info (unused)
  */
 
 template <typename T, int NMAX, int NCU>
@@ -284,4 +280,4 @@ void pomatrixinverse(int m, T* A, int lda, int& info) {
 
 } // namespace solver
 } // namespace xf
-#endif //#ifndef XF_SOLVENCU_POTNCUF_HPP
+#endif
