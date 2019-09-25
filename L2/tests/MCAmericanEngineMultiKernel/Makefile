@@ -144,7 +144,7 @@ endif
 
 define MSG_PLATFORM
 No platform matched pattern '$(DEVICE)'.
-Avaialble platforms are: $(XPLATFORMS)
+Available platforms are: $(XPLATFORMS)
 To add more platform directories, set the PLATFORM_REPO_PATHS variable.
 endef
 export MSG_PLATFORM
@@ -217,59 +217,85 @@ HLS_DIR	= $(XF_CASE_ROOT)/../../include
 HLS_DIR2 = $(XF_CASE_ROOT)/../../../L1/include
 
 XCLBIN_NAME := MCAE_k
-KERNELS := MCAE_k0 MCAE_k1 MCAE_k2 MCAE_k3
-KERNEL_IDS = 0 1 2 3
+KERNEL = MCAE_k
+KERNEL_IDS = 0 1 2
+
+ifneq (,$(shell echo $(XPLATFORM) | awk '/u250/'))
+   KERNEL_IDS = 0 1 2 3
+endif
+KERNELS = $(foreach id,$(KERNEL_IDS),$(KERNEL)$(id))
 
 # must provide path
 MCAE_k0_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp $(wildcard $(HLS_DIR)/*.hpp) $(wildcard $(HLS_DIR2)/*.hpp)
 MCAE_k1_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp $(wildcard $(HLS_DIR)/*.hpp) $(wildcard $(HLS_DIR2)/*.hpp)
 MCAE_k2_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp $(wildcard $(HLS_DIR)/*.hpp) $(wildcard $(HLS_DIR2)/*.hpp)
-MCAE_k3_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp $(wildcard $(HLS_DIR)/*.hpp) $(wildcard $(HLS_DIR2)/*.hpp)
 
 VPP_CFLAGS += -I$(XFLIB_DIR)/L1/include -I$(XFLIB_DIR)/L2/include
 MCAE_k0_VPP_CFLAGS += -D KERNEL0 -D KERNEL_NAME=MCAE_k0
 MCAE_k1_VPP_CFLAGS += -D KERNEL1 -D KERNEL_NAME=MCAE_k1
 MCAE_k2_VPP_CFLAGS += -D KERNEL2 -D KERNEL_NAME=MCAE_k2
-MCAE_k3_VPP_CFLAGS += -D KERNEL3 -D KERNEL_NAME=MCAE_k3
 
-ifeq ($(TARGET),sw_emu)
-    VPP_CFLAGS += -D VIVADO_HLS_SIM
-endif
-ifeq ($(TARGET),hw_emu)
-    VPP_CFLAGS += -D VIVADO_HLS_SIM
-    CXXFLAGS += -DOUT_OF_ORDER
-endif
-ifeq ($(TARGET),hw)
+
+ifneq ($(TARGET),sw_emu)
     CXXFLAGS += -DOUT_OF_ORDER
 endif
 
-ifneq ($(XILINX_VIVADO_HLS),)
-    VPP_CFLAGS += --include $(XILINX_VIVADO_HLS)/include
-endif
-
+DATATYPE ?= double
 ifeq ($(DATATYPE),double)
     VPP_CFLAGS += -D DPRAGMA
 endif
 
-ifneq (,$(shell echo $(XPLATFORM) | awk '/vcu1525/'))
+ifneq (,$(shell echo $(XPLATFORM) | awk '/u50/'))
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem0:HBM[0]
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem1:HBM[1]
+
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem0:HBM[0]
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem1:HBM[1]
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem2:HBM[2]
+
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem0:HBM[2]
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem1:HBM[3]
+
+    VPP_CFLAGS += --slr MCAE_k0:SLR0
+    VPP_CFLAGS += --slr MCAE_k1:SLR0
+    VPP_CFLAGS += --slr MCAE_k2:SLR1
 # VCU1525
-    VPP_CFLAGS += $(foreach id,$(KERNEL_IDS),--sp $(KERNEL)_$(id)_1.m_axi_gmem0:bank$(id))
-    VPP_CFLAGS += $(foreach id,$(KERNEL_IDS),--sp $(KERNEL)_$(id)_1.m_axi_gmem1:bank$(id))
 else ifneq (,$(shell echo $(XPLATFORM) | awk '/u250/'))
 #  U250
-    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem0:DDR[0]
-    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem1:DDR[1]
-    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem0:DDR[0]
-    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem1:DDR[1]
-    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem2:DDR[2]
-    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem0:DDR[2]
-    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem1:DDR[3]
-    VPP_CFLAGS += --sp MCAE_k3.m_axi_gmem0:DDR[2]
-    VPP_CFLAGS += --sp MCAE_k3.m_axi_gmem1:DDR[3]
+    MCAE_k3_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp $(wildcard $(HLS_DIR)/*.hpp) $(wildcard $(HLS_DIR2)/*.hpp)
+    MCAE_k3_VPP_CFLAGS += -D KERNEL3 -D KERNEL_NAME=MCAE_k3
+
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem0:bank0
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem1:bank1
+
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem0:bank0
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem1:bank1
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem2:bank2
+
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem0:bank2
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem1:bank3
+
+    VPP_CFLAGS += --sp MCAE_k3.m_axi_gmem0:bank2
+    VPP_CFLAGS += --sp MCAE_k3.m_axi_gmem1:bank3
+
     VPP_CFLAGS += --slr MCAE_k0:SLR0
     VPP_CFLAGS += --slr MCAE_k1:SLR1
     VPP_CFLAGS += --slr MCAE_k2:SLR2
     VPP_CFLAGS += --slr MCAE_k3:SLR3
+else ifneq (,$(shell echo $(XPLATFORM) | awk '/u200/'))
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem0:bank0
+    VPP_CFLAGS += --sp MCAE_k0.m_axi_gmem1:bank1
+
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem0:bank0
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem1:bank1
+    VPP_CFLAGS += --sp MCAE_k1.m_axi_gmem2:bank2
+
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem0:bank2
+    VPP_CFLAGS += --sp MCAE_k2.m_axi_gmem1:bank3
+
+    VPP_CFLAGS += --slr MCAE_k0:SLR0
+    VPP_CFLAGS += --slr MCAE_k1:SLR0
+    VPP_CFLAGS += --slr MCAE_k2:SLR2
 else
 $(warning Unsupported platform $(XPLATFORM))
 endif
@@ -294,8 +320,6 @@ main_EXTRA_HDRS += $(KSRC_DIR)/MCAE_kernel.hpp
 main_CXXFLAGS += -I$(KSRC_DIR) -I$(EXT_DIR)/xcl2
 
 CXXFLAGS += -D XDEVICE=$(XDEVICE) -I$(XFLIB_DIR)/L1/include/  -I$(XFLIB_DIR)/L2/include/
-CXXFLAGS += -DHW_EMU_DEBUG
-CXXFLAGS += -DVIVADO_HLS_SIM
 
 HOST_CCOPT = DBG
 ifeq (${HOST_CCOPT},DBG)
@@ -303,6 +327,16 @@ ifeq (${HOST_CCOPT},DBG)
 endif
 ifeq (${HOST_CCOPT},OPT)
     CXXFLAGS += -O3
+endif
+
+ifneq (,$(shell echo $(XPLATFORM) | awk '/u50/'))
+    CXXFLAGS += -DUSE_HBM
+endif
+
+ifneq (,$(shell echo $(XPLATFORM) | awk '/u50/ || /u200/'))
+    CXXFLAGS += -DKN2=1
+else ifneq (,$(shell echo $(XPLATFORM) | awk '/u250/'))
+    CXXFLAGS += -DKN2=2
 endif
 
 # EXTRA_OBJS is cannot be compiled from SRC_DIR, user should provide the rule
