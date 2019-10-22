@@ -21,7 +21,7 @@
 #include <iostream>
 #endif
 
-void poly1305Core(
+void poly1305Top(
     // stream in
     hls::stream<ap_uint<256> >& keyStrm,
     hls::stream<ap_uint<128> >& payloadStrm,
@@ -73,12 +73,12 @@ int testPoly1305() {
     ap_uint<64> lenPld1;
     keyStrm.write(apK0);
     endLenStrm.write(false);
-    poly1305Core(keyStrm, payloadStrm, lenPldStrm, endLenStrm, tagStrm);
+    poly1305Top(keyStrm, payloadStrm, lenPldStrm, endLenStrm, tagStrm);
     ap_uint<128> tag;
     tag = tagStrm.read();
 #if !defined(__SYNTHESIS__)
     std::cout << std::hex << tag << std::endl;
-    std::cout << std::hex << golden << std::endl;
+//    std::cout << std::hex << golden << std::endl;
 #endif
     if (tag == golden)
         return 0;
