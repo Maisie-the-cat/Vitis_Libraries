@@ -21,18 +21,14 @@
  * This file is part of Vitis SPARSE Library.
  */
 
-#include "cscKernel.hpp"
+#include "cscRowPktKernel.hpp"
 
-typedef ap_axiu<SPARSE_dataBits * SPARSE_parEntries, 0, 0, 0> SPARSE_parDataPktType;
-
-extern "C" {
-
-void cscRowPktKernel(const ap_uint<SPARSE_hbmMemBits>* p_aNnzIdx,
-                     const unsigned int p_memBlocks,
-                     const unsigned int p_nnzBlocks,
-                     const unsigned int p_rowBlocks,
-                     hls::stream<SPARSE_parDataPktType>& in,
-                     hls::stream<SPARSE_parDataPktType>& out) {
+extern "C" void cscRowPktKernel(const ap_uint<SPARSE_hbmMemBits>* p_aNnzIdx,
+                                const unsigned int p_memBlocks,
+                                const unsigned int p_nnzBlocks,
+                                const unsigned int p_rowBlocks,
+                                hls::stream<SPARSE_parDataPktType>& in,
+                                hls::stream<SPARSE_parDataPktType>& out) {
 #pragma HLS INTERFACE m_axi port = p_aNnzIdx offset = slave bundle = gmem
 #pragma HLS INTERFACE axis port = in
 #pragma HLS INTERFACE axis port = out
@@ -45,5 +41,4 @@ void cscRowPktKernel(const ap_uint<SPARSE_hbmMemBits>* p_aNnzIdx,
     xf::sparse::cscRowPkt<SPARSE_maxRowBlocks, SPARSE_logParEntries, SPARSE_logParGroups, SPARSE_dataType,
                           SPARSE_indexType, SPARSE_dataBits, SPARSE_indexBits, SPARSE_hbmMemBits,
                           SPARSE_parDataPktType>(p_aNnzIdx, p_memBlocks, p_nnzBlocks, p_rowBlocks, in, out);
-}
 }
