@@ -16,8 +16,6 @@
 .. meta::
    :keywords: SPARSE, Library, Vitis SPARSE Library, linear algebra, Subroutines
    :description: Vitis SPARSE library release notes.
-   :xlnxdocumentclass: Document
-   :xlnxdocumenttype: Tutorials
 
 .. _release_note:
 
@@ -32,5 +30,5 @@ Release Note
 ----
 
 The 1.0 release introduces HLS primitives for SPARSE (Basic Linear Algebra Subroutines) operations. 
-These primitives are implemented with HLS::stream interfaces to allow them to operate in parallel
+These primitives are implemented with ``HLS::stream`` interfaces to allow them to operate in parallel
 with other hardware components. 
