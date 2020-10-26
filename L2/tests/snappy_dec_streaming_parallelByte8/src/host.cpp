@@ -84,6 +84,7 @@ void xilCompressDecompressList(
     // of files.
     do {
         std::string file_line = line_dec;
+        file_line = file_line + ext;
         std::ifstream inFile_dec(file_line.c_str(), std::ifstream::binary);
         if (!inFile_dec) {
             std::cout << "Unable to open file";
