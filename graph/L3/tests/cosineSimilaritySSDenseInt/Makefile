@@ -113,11 +113,6 @@ CXXFLAGS += -I$(CUR_DIR)/src/
 
 # ################### Setting package and image directory #######################
 PKG_OUT_DIR := package_$(TARGET)
-ifneq (,$(findstring zc706, $(XDEVICE)))
-K_IMAGE := $(SYSROOT)/../../uImage
-else
-K_IMAGE := $(SYSROOT)/../../Image
-endif
 
 EXE_NAME := host.exe
 EXE_FILE := $(BUILD_DIR)/$(EXE_NAME)
@@ -129,7 +124,7 @@ LIBRARY_PATH =$(CUR_DIR)/../../lib:$(XILINX_XRT)/lib:$(XILINX_XRM)/lib:$(LD_LIBR
 VPP_FLAGS += -t $(TARGET) --platform $(XPLATFORM) --save-temps --optimize 2
 VPP_FLAGS += --jobs 8
 ifneq (,$(shell echo $(XPLATFORM) | awk '/u50/'))
-VPP_FLAGS += --config $(CUR_DIR)/conn_u50_u280.ini
+VPP_FLAGS += --config $(CUR_DIR)/conn_u50_u280.cfg
 endif
 
 VPP_FLAGS += -I$(XFLIB_DIR)/L2/include
@@ -139,7 +134,7 @@ VPP_FLAGS += -I$(XFLIB_DIR)/../utils/L1/include
 
 VPP_FLAGS += -I$(XFLIB_DIR)/L1/include/hw
 VPP_FLAGS += -I$(XFLIB_DIR)/L2/include/hw
-VPP_FLAGS += -I$(XFLIB_DIR)/L2/tests/dense_similarity_int/kernel
+VPP_FLAGS += -I$(XFLIB_DIR)/L2/tests/dense_similarity_multi_kernel/kernel
 
 denseSimilarityKernel_VPP_FLAGS +=  -D KERNEL_NAME=denseSimilarityKernel
 denseSimilarityKernel_VPP_FLAGS += --hls.clock 300000000:denseSimilarityKernel
@@ -172,7 +167,7 @@ xclbin: check_vpp check_sysroot $(BINARY_CONTAINERS)
 build: xclbin
 
 # ################ Setting Rules for Binary Containers (Building Kernels) ################
-$(TEMP_DIR)/denseSimilarityKernel.xo: $(XFLIB_DIR)/L2/tests/dense_similarity_int/kernel/denseSimilarityKernel.cpp
+$(TEMP_DIR)/denseSimilarityKernel.xo: $(XFLIB_DIR)/L2/tests/dense_similarity_multi_kernel/kernel/denseSimilarityKernel.cpp
 	$(ECHO) "Compiling Kernel: denseSimilarityKernel"
 	mkdir -p $(TEMP_DIR)
 	$(VPP) -c $(denseSimilarityKernel_VPP_FLAGS) $(VPP_FLAGS) -k denseSimilarityKernel -I'$(<D)' --temp_dir $(TEMP_DIR) --report_dir $(TEMP_REPORT_DIR) -o'$@' '$<'
