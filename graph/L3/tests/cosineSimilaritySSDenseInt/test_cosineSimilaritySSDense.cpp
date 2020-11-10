@@ -17,6 +17,10 @@
 #include "utils.hpp"
 #include "xf_graph_L3.hpp"
 
+#include <cstdlib>
+#include <time.h>
+#include "common.hpp"
+
 #define DT float
 
 int main(int argc, const char* argv[]) {
@@ -129,6 +133,7 @@ int main(int argc, const char* argv[]) {
     op0.requestLoad = requestLoad;
     op0.xclbinFile = (char*)xclbinPath.c_str();
     op0.deviceNeeded = deviceNeeded;
+    op0.cuPerBoard = cuNm;
 
     xf::graph::L3::Handle handle0;
     handle0.addOp(op0);
@@ -140,7 +145,9 @@ int main(int argc, const char* argv[]) {
             numVerticesPU[i][j] = general;
         }
     }
-    numVerticesPU[deviceNeeded * cuNm - 1][splitNm - 1] = rest;
+    if (rest != 0) {
+        numVerticesPU[deviceNeeded * cuNm - 1][splitNm - 1] = rest;
+    }
 
     int sourceID = 4; // source ID
 
@@ -218,18 +225,79 @@ int main(int argc, const char* argv[]) {
         }
     }
     weightfstream.close();
+
     //---------------- Load Graph -----------------------------------
     for (int i = 0; i < deviceNeeded * cuNm; ++i) {
         (handle0.opsimdense)->loadGraphMultiCardNonBlocking(i / cuNm, i % cuNm, g[i][0]);
     }
-    float* similarity = xf::graph::L3::aligned_alloc<float>(topK);
-    int32_t* resultID = xf::graph::L3::aligned_alloc<int32_t>(topK);
-    memset(resultID, 0, topK * sizeof(int32_t));
-    memset(similarity, 0, topK * sizeof(float));
 
+    int32_t hwNm = deviceNeeded * cuNm;
+    int32_t requestNm = 10;
+    std::vector<xf::graph::L3::event<int> > eventQueue[requestNm];
+    float* similarity[requestNm];
+    int32_t* resultID[requestNm];
+    float** similarity0[requestNm];
+    int32_t** resultID0[requestNm];
+    int counter0[requestNm][hwNm];
+    for (int m = 0; m < requestNm; ++m) {
+        similarity[m] = xf::graph::L3::aligned_alloc<float>(topK);
+        resultID[m] = xf::graph::L3::aligned_alloc<int32_t>(topK);
+        memset(resultID[m], 0, topK * sizeof(int32_t));
+        memset(similarity[m], 0, topK * sizeof(float));
+
+        similarity0[m] = new float*[hwNm];
+        resultID0[m] = new int32_t*[hwNm];
+        for (int i = 0; i < hwNm; ++i) {
+            counter0[m][i] = 0;
+            similarity0[m][i] = aligned_alloc<float>(topK);
+            resultID0[m][i] = aligned_alloc<int32_t>(topK);
+            memset(resultID0[m][i], 0, topK * sizeof(int32_t));
+            memset(similarity0[m][i], 0, topK * sizeof(float));
+        }
+    }
     //---------------- Run L3 API -----------------------------------
-    int ret = xf::graph::L3::cosineSimilaritySSDenseMultiCard(handle0, deviceNeeded * cuNm, sourceLen, sourceWeight,
-                                                              topK, g, resultID, similarity);
+    for (int m = 0; m < requestNm; ++m) {
+        eventQueue[m] = xf::graph::L3::cosineSimilaritySSDenseMultiCard(handle0, hwNm, sourceLen, sourceWeight, topK, g,
+                                                                        resultID0[m], similarity0[m]);
+    }
+
+    int ret = 0;
+    for (int m = 0; m < requestNm; ++m) {
+        for (int i = 0; i < (int)eventQueue[m].size(); ++i) {
+            ret += eventQueue[m][i].wait();
+        }
+    }
+    for (int m = 0; m < requestNm; ++m) {
+        for (int i = 0; i < topK; ++i) {
+            similarity[m][i] = similarity0[m][0][counter0[m][0]];
+            int32_t prev = 0;
+            resultID[m][i] = resultID0[m][0][counter0[m][0]];
+            counter0[m][0]++;
+            for (int j = 1; j < hwNm; ++j) {
+                if (similarity[m][i] < similarity0[m][j][counter0[m][j]]) {
+                    similarity[m][i] = similarity0[m][j][counter0[m][j]];
+                    resultID[m][i] = resultID0[m][j][counter0[m][j]];
+                    counter0[m][prev]--;
+                    prev = j;
+                    counter0[m][j]++;
+                }
+            }
+        }
+    }
+    //---------------- Check Result ---------------------------------
+    int err = 0;
+    for (int m = 0; m < requestNm; ++m) {
+        err += checkData<splitNm>(goldenFile, resultID[m], similarity[m]);
+    }
+
+    for (int m = 0; m < requestNm; ++m) {
+        for (int i = 0; i < hwNm; ++i) {
+            free(similarity0[m][i]);
+            free(resultID0[m][i]);
+        }
+        delete[] similarity0[m];
+        delete[] resultID0[m];
+    }
 
     handle0.free();
     for (int i = 0; i < deviceNeeded * cuNm; ++i) {
@@ -238,8 +306,6 @@ int main(int argc, const char* argv[]) {
         delete[] g[i]->numVerticesPU;
     }
     delete[] g;
-    //---------------- Check Result ---------------------------------
-    int err = checkData<splitNm>(goldenFile, resultID, similarity);
     for (int i = 0; i < deviceNeeded * cuNm; ++i) {
         delete[] numVerticesPU[i];
         delete[] numEdgesPU[i];
@@ -247,8 +313,10 @@ int main(int argc, const char* argv[]) {
     free(sourceWeight);
     delete[] numVerticesPU;
     delete[] numEdgesPU;
-    free(similarity);
-    free(resultID);
+    for (int m = 0; m < requestNm; ++m) {
+        free(similarity[m]);
+        free(resultID[m]);
+    }
     if (err == 0) {
         std::cout << "INFO: Results are correct" << std::endl;
         return 0;
