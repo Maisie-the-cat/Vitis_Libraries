@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 ifeq ($(TARGET),$(filter $(TARGET), hw_emu))
-ifeq ($(findstring xdma, $(DEVICE)), xdma)
+ifeq ($(findstring 2018, $(DEVICE)), 2018)
 	CXXFLAGS += -DDISABLE_FREE_RUNNING_KERNEL
 	VPP_FLAGS += -DDISABLE_FREE_RUNNING_KERNEL
 endif
