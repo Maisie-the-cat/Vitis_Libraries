@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-#include "xf_DataAnalytics/common/table_sample.hpp"
-#include "xf_DataAnalytics/common/utils.hpp"
+#include "xf_data_analytics/common/table_sample.hpp"
+#include "xf_data_analytics/common/utils.hpp"
 #ifdef USE_RF_TREE_QT
-#include "xf_DataAnalytics/classification/decision_tree_quantize.hpp"
+#include "xf_data_analytics/classification/decision_tree_quantize.hpp"
 #else
-#include "xf_DataAnalytics/classification/decision_tree_L2.hpp"
+#include "xf_data_analytics/classification/decision_tree_L2.hpp"
 #endif
 #include "xf_utils_hw/stream_to_axi.hpp"
 #define MAX_OUTER_FEAS MAX_FEAS_
