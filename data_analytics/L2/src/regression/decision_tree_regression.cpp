@@ -13,9 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "xf_DataAnalytics/regression/decision_tree_L2.hpp"
-#include "xf_DataAnalytics/common/utils.hpp"
-#include "xf_DataAnalytics/classification/decision_tree_train.hpp"
+#include "xf_data_analytics/regression/decision_tree_L2.hpp"
+#include "xf_data_analytics/common/utils.hpp"
+#include "xf_data_analytics/classification/decision_tree_train.hpp"
 
 #ifdef __DT_DEBUG__
 #include <stdio.h>

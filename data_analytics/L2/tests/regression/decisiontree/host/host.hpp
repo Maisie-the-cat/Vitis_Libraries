@@ -16,7 +16,7 @@
 
 #ifndef _XF_DATA_ANALYTICS_L1_DECISIONTREE_TRAIN_HOST_HPP_
 #define _XF_DATA_ANALYTICS_L1_DECISIONTREE_TRAIN_HOST_HPP_
-#include "xf_DataAnalytics/common/utils.hpp"
+#include "xf_data_analytics/common/utils.hpp"
 template <typename MType>
 struct Node_H {
     bool isLeaf;
