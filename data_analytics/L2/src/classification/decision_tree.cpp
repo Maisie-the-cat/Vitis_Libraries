@@ -13,9 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "xf_DataAnalytics/classification/decision_tree_L2.hpp"
-#include "xf_DataAnalytics/classification/decision_tree_train.hpp"
-#include "xf_DataAnalytics/common/utils.hpp"
+#include "xf_data_analytics/classification/decision_tree_L2.hpp"
+#include "xf_data_analytics/classification/decision_tree_train.hpp"
+#include "xf_data_analytics/common/utils.hpp"
 #ifdef __DT_DEBUG__
 #include <stdio.h>
 #endif
@@ -26,7 +26,7 @@ namespace classification {
 namespace decisiontree {
 
 template <typename MType, unsigned WD, unsigned MAX_FEAS, unsigned MAX_TREE_DEPTH, unsigned dupnum>
-void predict(ap_uint<WD> onesample[dupnum][MAX_FEAS],
+void predict(ap_uint<WD> onesample[MAX_FEAS],
              struct Node<MType> nodes[MAX_TREE_DEPTH][MAX_NODES_NUM],
              ap_uint<MAX_TREE_DEPTH> s_nodeid,
              ap_uint<MAX_TREE_DEPTH> e_nodeid,
@@ -41,7 +41,7 @@ statics_predict_loop:
             count_layer++;
             ap_uint<8> feature_id = nodeInfo.range(8 + 15, 16);
             f_cast<MType> feature_val_;
-            feature_val_.i = onesample[i >> 1][feature_id];
+            feature_val_.i = onesample[feature_id];
             MType feature_val = feature_val_.f;
             MType threshold = nodes[i][node_id].threshold;
             if (feature_val <= threshold) {
@@ -72,8 +72,6 @@ void filterByPredict(hls::stream<ap_uint<WD> > dstrm_batch[_WAxi / WD],
     int samples_read_count = samples_num * onebn;
     ap_uint<MAX_TREE_DEPTH> node_id = 0;
     bool e = estrm_batch.read();
-    ap_uint<WD> onesample_all_batch_dups[dupnum][MAX_FEAS];
-#pragma HLS array_partition variable = onesample_all_batch_dups dim = 0
     ap_uint<WD> onesample_one_batch[CHN_B];
 #pragma HLS array_partition variable = onesample_one_batch dim = 0
     ap_uint<WD> onesample_all_batch[MAX_FEAS];
@@ -88,14 +86,10 @@ void filterByPredict(hls::stream<ap_uint<WD> > dstrm_batch[_WAxi / WD],
             dstrm_batch_disp[i].write(onesample_one_batch[i]);
             onesample_all_batch[offset + i] = onesample_one_batch[i];
         }
-        for (int i = 0; i < dupnum; i++) {
-            for (int j = 0; j < MAX_FEAS; j++) {
-                onesample_all_batch_dups[i][j] = onesample_all_batch[j];
-            }
-        }
+
         if (to_bn == onebn - 1) {
             node_id = 0;
-            predict<MType, WD, MAX_FEAS, MAX_TREE_DEPTH, dupnum>(onesample_all_batch_dups, nodes, s_nodeid, e_nodeid,
+            predict<MType, WD, MAX_FEAS, MAX_TREE_DEPTH, dupnum>(onesample_all_batch, nodes, s_nodeid, e_nodeid,
                                                                  tree_dp, node_id);
             nstrm_disp.write(node_id);
             e = estrm_batch.read();
@@ -155,13 +149,15 @@ void dispatchSplit(hls::stream<ap_uint<WD> > dstrm_batch_disp[_WAxi / WD],
 
 template <typename MType, unsigned MAX_TREE_DEPTH>
 void genBitsFromTree(struct Node<MType> nodes[MAX_TREE_DEPTH][MAX_NODES_NUM],
-                     hls::stream<ap_uint<512> >& axiStream,
+                     ap_uint<512> tree[TREE_SIZE],
                      int nodes_num,
                      ap_uint<MAX_TREE_DEPTH> layer_nodes_num[MAX_TREE_DEPTH + 1]) {
     int elem_per_line = 2;
     ap_uint<512> tmp;
     tmp.range(31, 0) = nodes_num;
-    axiStream.write(tmp);
+
+    int axiCounter = 0;
+    tree[axiCounter++] = tmp;
 
     int accum_layer_num[MAX_TREE_DEPTH] = {0};
 #pragma HLS array_partition variable = accum_layer_num dim = 0
@@ -203,16 +199,7 @@ void genBitsFromTree(struct Node<MType> nodes[MAX_TREE_DEPTH][MAX_NODES_NUM],
             thre.f = nodes[0][index].threshold;
             tmp.range(offset + 255, offset + 192) = thre.i;
         }
-        axiStream.write(tmp);
-    }
-}
-
-void writeDDR(hls::stream<ap_uint<512> >& axiStream, ap_uint<512> tree[TREE_SIZE], int nodes_num) {
-    int axiLen = ((nodes_num + 1) >> 1) + 1;
-    for (int i = 0; i < axiLen; i++) {
-#pragma HLS loop_tripcount min = 512 max = 512 avg = 512
-#pragma HLS pipeline
-        tree[i] = axiStream.read();
+        tree[axiCounter++] = tmp;
     }
 }
 
@@ -221,11 +208,7 @@ void writeOut(struct Node<MType> nodes[MAX_TREE_DEPTH][MAX_NODES_NUM],
               ap_uint<512> tree[TREE_SIZE],
               int nodes_num,
               ap_uint<MAX_TREE_DEPTH> layer_nodes_num[MAX_TREE_DEPTH + 1]) {
-    hls::stream<ap_uint<512> > axiStream;
-#pragma HLS stream variable = axiStream depth = 8
-#pragma HLS dataflow
-    genBitsFromTree<MType, MAX_TREE_DEPTH>(nodes, axiStream, nodes_num, layer_nodes_num);
-    writeDDR(axiStream, tree, nodes_num);
+    genBitsFromTree<MType, MAX_TREE_DEPTH>(nodes, tree, nodes_num, layer_nodes_num);
 }
 
 template <typename MType, unsigned WD, unsigned MAX_FEAS, unsigned MAX_SPLITS>
@@ -239,20 +222,14 @@ void readConfig(ap_uint<512>* configs,
                 DataType splits[MAX_SPLITS],
                 int features_ids[MAX_SPLITS]) {
     const unsigned split_num_per_line = 512 / WD;
-    ap_uint<512> configs_in[30];
-    for (int i = 0; i < 30; i++) {
-#pragma HLS loop_tripcount min = 10 max = 10 avg = 10
-#pragma HLS pipeline
-        configs_in[i] = configs[i];
-    }
 
-    ap_uint<512> onerow = configs_in[0];
+    ap_uint<512> onerow = configs[0];
     samples_num = onerow.range(30 - 1, 0);
     para_splits = onerow.range(63, 32);
     features_num = onerow.range(63 + 8, 64);
     numClass = onerow.range(95 + 8, 96);
 
-    onerow = configs_in[1];
+    onerow = configs[1];
     paras.cretiea = onerow.range(31, 0);
     paras.maxBins = onerow.range(63, 32);
     paras.max_tree_depth = onerow.range(95, 64);
@@ -271,7 +248,7 @@ void readConfig(ap_uint<512>* configs,
 #pragma HLS loop_tripcount min = 15 max = 15 avg = 15
         int i_r = i & 0x3f;
         if (i_r == 0) {
-            onerow = configs_in[r++];
+            onerow = configs[r++];
         }
         int index = i_r * 8;
         numSplits[i] = onerow.range(index + 8 - 1, index);
@@ -284,11 +261,11 @@ void readConfig(ap_uint<512>* configs,
     int c = 0;
     int c_ = 0;
     f_cast<MType> tmp1;
-    onerow = configs_in[r];
+    onerow = configs[r];
     for (int i = 0; i < features_num; i++) {
 #pragma HLS loop_tripcount min = 15 max = 15 avg = 15
         for (int j = 0; j < numSplits[i]; j++) {
-#pragma HLS loop_tripcount min = 1 max = MAX_SPLITS avg = 8
+#pragma HLS loop_tripcount min = 1 max = MAX_SPLITS
 #pragma HLS dependence variable = splits inter false
             features_ids[c_] = i;
             ap_uint<WD> thres = onerow.range(c * WD + WD - 1, c * WD);
@@ -299,28 +276,31 @@ void readConfig(ap_uint<512>* configs,
             if (c == split_num_per_line) {
                 r++;
                 c = 0;
-                onerow = configs_in[r];
+                onerow = configs[r];
             }
         }
     }
 }
 
 template <typename MType,
+          unsigned int _WAxi,
           unsigned int WD,
           unsigned MAX_CAT_NUM,
+          unsigned MAX_FEAS,
           unsigned MAX_SPLITS,
           unsigned PARA_NUM,
           unsigned MAX_TREE_DEPTH>
-void statisticAndCompute(hls::stream<ap_uint<WD> > dstrm[MAX_SPLITS],
-                         hls::stream<ap_uint<MAX_TREE_DEPTH> >& nstrm,
-                         hls::stream<bool>& estrm,
+void statisticAndCompute(hls::stream<ap_uint<WD> > dstrm_batch_disp[_WAxi / WD],
+                         hls::stream<ap_uint<MAX_TREE_DEPTH> >& nstrm_disp,
                          MType splits[MAX_SPLITS],
                          int features_ids[MAX_SPLITS],
                          int para_splits,
                          unsigned tree_dp,
                          ap_uint<MAX_TREE_DEPTH> cur_layer_nodes_num,
                          ap_uint<8> features_num,
+                         ap_uint<30> samples_num,
                          ap_uint<8> numClass,
+                         ap_uint<MAX_TREE_DEPTH> s_nodeid,
                          Paras paras,
                          bool ifstop[PARA_NUM],
                          int max_classes[PARA_NUM],
@@ -339,7 +319,6 @@ init_num_in_cur_nfs_cat: // splits are are reuse by nodes, so clear statics in (
             num_in_cur_nfs_cat[j][i] = 0;
         }
     }
-    bool e = estrm.read();
     ap_uint<WD> onesample[MAX_SPLITS];
 #pragma HLS array_partition variable = onesample dim = 0
     ap_uint<MAX_TREE_DEPTH> node_mid;
@@ -353,78 +332,110 @@ init_num_in_cur_nfs_cat: // splits are are reuse by nodes, so clear statics in (
 #pragma HLS array_partition variable = nxt_elem dim = 0
 #pragma HLS array_partition variable = cache_elem dim = 0
     ap_uint<4> in_cache_id = 8;
+
+    const int CHN_B = _WAxi / WD;
+    const int MAX_BN = MAX_FEAS / CHN_B;
+    const int onebn = (features_num + CHN_B) / CHN_B;
+    int samples_read_count = samples_num * onebn;
+    ap_uint<MAX_TREE_DEPTH> node_id = 0;
+    ap_uint<WD> onesample_one_batch[CHN_B];
+#pragma HLS array_partition variable = onesample_one_batch dim = 0
+
 main_statistic:
-    while (e) {
+    for (int bn = 0; bn < samples_read_count; bn++) {
 #pragma HLS pipeline
 #pragma HLS loop_tripcount min = 1000000 max = 1000000 avg = 1000000
 #pragma HLS dependence variable = num_in_cur_nfs_cat inter false
-        for (int i = 0; i < MAX_SPLITS; i++) {
-#pragma HLS unroll
-            onesample[i] = dstrm[i].read();
+        /*
+                for (int i = 0; i < MAX_SPLITS; i++) {
+        #pragma HLS unroll
+                    onesample[i] = dstrm[i].read();
+                }
+                node_mid = nstrm.read();
+                e = estrm.read();
+        */
+        int to_bn = (bn % onebn);
+        int offset = to_bn * CHN_B;
+        for (int i = 0; i < CHN_B; i++) {
+            onesample_one_batch[i] = dstrm_batch_disp[i].read();
         }
-        node_mid = nstrm.read();
-        e = estrm.read();
-        f_cast<MType> classId_;
-        classId_.i = onesample[MAX_SPLITS - 1];
-        ap_uint<WD> classId = classId_.f;
-        ap_uint<MAX_TREE_DEPTH + MAX_CAT_NUM> n_cid = node_mid * MAX_CAT_NUM + classId;
-        nid_cid.range(MAX_TREE_DEPTH - 1, 0) = node_mid;
-        nid_cid.range(MAX_CAT_NUM + MAX_TREE_DEPTH - 1, MAX_TREE_DEPTH) = classId;
 
-        if (nid_cid == cache_nid_cid[0]) {
-            in_cache_id = 0;
-        } else if (nid_cid == cache_nid_cid[1]) {
-            in_cache_id = 1;
-        } else if (nid_cid == cache_nid_cid[2]) {
-            in_cache_id = 2;
-        } else if (nid_cid == cache_nid_cid[3]) {
-            in_cache_id = 3;
-        } else if (nid_cid == cache_nid_cid[4]) {
-            in_cache_id = 4;
-        } else if (nid_cid == cache_nid_cid[5]) {
-            in_cache_id = 5;
-        } else if (nid_cid == cache_nid_cid[6]) {
-            in_cache_id = 6;
-        } else if (nid_cid == cache_nid_cid[7]) {
-            in_cache_id = 7;
-        } else {
-            in_cache_id = 8;
-        }
-        if (in_cache_id != 8) {
-            for (int j = 0; j < MAX_SPLITS_1; j++) {
-                elem[j] = cache_elem[in_cache_id][j];
-            }
-        } else {
-            for (int j = 0; j < MAX_SPLITS_1; j++) {
-                elem[j] = num_in_cur_nfs_cat[j][n_cid];
+        int nxt_offset = offset + CHN_B;
+        for (int i = 0; i < MAX_SPLITS; i++) {
+            int feature_id = features_ids[i];
+            if (feature_id >= offset && feature_id < nxt_offset) {
+                onesample[i] = onesample_one_batch[feature_id - offset];
             }
         }
-        nxt_elem[MAX_SPLITS] = elem[MAX_SPLITS] + 1;
-        for (int j = 0; j < MAX_SPLITS; j++) {
-            f_cast<MType> feature_val_;
-            feature_val_.i = onesample[j];
-            MType features_val = feature_val_.f;
-            MType thre = splits[j];
-            if (features_val <= thre) {
-                nxt_elem[j] = elem[j] + 1;
-            } else {
-                nxt_elem[j] = elem[j];
+
+        if (to_bn == onebn - 1) {
+            node_mid = nstrm_disp.read();
+            if (node_mid != INVALID_NODEID) {
+                node_mid -= s_nodeid;
+
+                f_cast<MType> classId_;
+                classId_.i = onesample[MAX_SPLITS - 1];
+                ap_uint<WD> classId = classId_.f;
+                ap_uint<MAX_TREE_DEPTH + MAX_CAT_NUM> n_cid = node_mid * MAX_CAT_NUM + classId;
+                nid_cid.range(MAX_TREE_DEPTH - 1, 0) = node_mid;
+                nid_cid.range(MAX_CAT_NUM + MAX_TREE_DEPTH - 1, MAX_TREE_DEPTH) = classId;
+
+                if (nid_cid == cache_nid_cid[0]) {
+                    in_cache_id = 0;
+                } else if (nid_cid == cache_nid_cid[1]) {
+                    in_cache_id = 1;
+                } else if (nid_cid == cache_nid_cid[2]) {
+                    in_cache_id = 2;
+                } else if (nid_cid == cache_nid_cid[3]) {
+                    in_cache_id = 3;
+                } else if (nid_cid == cache_nid_cid[4]) {
+                    in_cache_id = 4;
+                } else if (nid_cid == cache_nid_cid[5]) {
+                    in_cache_id = 5;
+                } else if (nid_cid == cache_nid_cid[6]) {
+                    in_cache_id = 6;
+                } else if (nid_cid == cache_nid_cid[7]) {
+                    in_cache_id = 7;
+                } else {
+                    in_cache_id = 8;
+                }
+                if (in_cache_id != 8) {
+                    for (int j = 0; j < MAX_SPLITS_1; j++) {
+                        elem[j] = cache_elem[in_cache_id][j];
+                    }
+                } else {
+                    for (int j = 0; j < MAX_SPLITS_1; j++) {
+                        elem[j] = num_in_cur_nfs_cat[j][n_cid];
+                    }
+                }
+                nxt_elem[MAX_SPLITS] = elem[MAX_SPLITS] + 1;
+                for (int j = 0; j < MAX_SPLITS; j++) {
+                    f_cast<MType> feature_val_;
+                    feature_val_.i = onesample[j];
+                    MType features_val = feature_val_.f;
+                    MType thre = splits[j];
+                    if (features_val <= thre) {
+                        nxt_elem[j] = elem[j] + 1;
+                    } else {
+                        nxt_elem[j] = elem[j];
+                    }
+                }
+                // write back to uram
+                for (int j = 0; j < MAX_SPLITS_1; j++) {
+                    num_in_cur_nfs_cat[j][n_cid] = nxt_elem[j];
+                }
+                // shift left
+                for (int i = 7; i > 0; i--) {
+                    cache_nid_cid[i] = cache_nid_cid[i - 1];
+                    for (int j = 0; j < MAX_SPLITS_1; j++) {
+                        cache_elem[i][j] = cache_elem[i - 1][j];
+                    }
+                }
+                cache_nid_cid[0] = nid_cid;
+                for (int j = 0; j < MAX_SPLITS_1; j++) {
+                    cache_elem[0][j] = nxt_elem[j];
+                }
             }
-        }
-        // write back to uram
-        for (int j = 0; j < MAX_SPLITS_1; j++) {
-            num_in_cur_nfs_cat[j][n_cid] = nxt_elem[j];
-        }
-        // shift left
-        for (int i = 7; i > 0; i--) {
-            cache_nid_cid[i] = cache_nid_cid[i - 1];
-            for (int j = 0; j < MAX_SPLITS_1; j++) {
-                cache_elem[i][j] = cache_elem[i - 1][j];
-            }
-        }
-        cache_nid_cid[0] = nid_cid;
-        for (int j = 0; j < MAX_SPLITS_1; j++) {
-            cache_elem[0][j] = nxt_elem[j];
         }
     }
 
@@ -608,13 +619,10 @@ FilterByPredict:
     filterByPredict<MType, _WAxi, WD, MAX_FEAS, MAX_TREE_DEPTH>(dstrm_batch, estrm_batch, nodes, s_nodeid, e_nodeid,
                                                                 tree_dp, features_num, samples_num, dstrm_batch_disp,
                                                                 nstrm_disp);
-DispatchSplit:
-    dispatchSplit<MType, _WAxi, WD, MAX_FEAS, MAX_SPLITS, MAX_TREE_DEPTH>(
-        dstrm_batch_disp, nstrm_disp, features_ids, features_num, samples_num, s_nodeid, dstrm, nstrm, estrm);
 Count:
-    statisticAndCompute<MType, WD, MAX_CAT_NUM, MAX_SPLITS, PARA_NUM, MAX_TREE_DEPTH>(
-        dstrm, nstrm, estrm, splits, features_ids, para_splits, tree_dp, cur_layer_nodes_num, features_num, numClass,
-        paras, ifstop, max_classes, max_feature_ids, max_split_values);
+    statisticAndCompute<MType, _WAxi, WD, MAX_FEAS, MAX_CAT_NUM, MAX_SPLITS, PARA_NUM, MAX_TREE_DEPTH>(
+        dstrm_batch_disp, nstrm_disp, splits, features_ids, para_splits, tree_dp, cur_layer_nodes_num, features_num,
+        samples_num, numClass, s_nodeid, paras, ifstop, max_classes, max_feature_ids, max_split_values);
 }
 
 template <typename MType,
@@ -667,7 +675,7 @@ extern "C" void DecisionTree(ap_uint<512> data[DATASIZE], ap_uint<512> configs[3
 #pragma HLS INTERFACE m_axi offset = slave latency = 64 \
 	num_write_outstanding = 16 num_read_outstanding = 16 \
 	max_write_burst_length = 64 max_read_burst_length = 64 \
-	bundle = gmem0_1 port = config
+	bundle = gmem0_0 port = config
 
 #pragma HLS INTERFACE m_axi offset = slave latency = 64 \
 	num_write_outstanding = 16 num_read_outstanding = 16 \
