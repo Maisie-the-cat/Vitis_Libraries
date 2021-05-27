@@ -64,9 +64,10 @@ $(error HOST_ARCH variable not set, please set correctly and rerun)
 endif
 
 #Checks for SYSROOT
+check_sysroot:
 ifneq ($(HOST_ARCH), x86)
 ifndef SYSROOT
-$(error SYSROOT ENV variable is not set, please set ENV variable correctly and rerun)
+	$(error SYSROOT ENV variable is not set, please set ENV variable correctly and rerun)
 endif
 endif
 
@@ -78,6 +79,11 @@ ifndef XILINX_VIVADO
 $(error [ERROR]: g++ version older. Please use 5.0 or above)
 else
 CXX := $(XILINX_VIVADO)/tps/lnx64/gcc-6.2.0/bin/g++
+ifeq ($(LD_LIBRARY_PATH),)
+export LD_LIBRARY_PATH := $(XILINX_VIVADO)/tps/lnx64/gcc-6.2.0/lib64
+else
+export LD_LIBRARY_PATH := $(XILINX_VIVADO)/tps/lnx64/gcc-6.2.0/lib64:$(LD_LIBRARY_PATH)
+endif
 $(warning [WARNING]: g++ version older. Using g++ provided by the tool : $(CXX))
 endif
 endif
@@ -86,6 +92,9 @@ CXX := $(XILINX_VITIS)/gnu/aarch64/lin/aarch64-linux/bin/aarch64-linux-gnu-g++
 else ifeq ($(HOST_ARCH), aarch32)
 CXX := $(XILINX_VITIS)/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-g++
 endif
+
+#Setting VPP
+VPP := v++
 
 #Cheks for aiecompiler
 
@@ -112,9 +121,6 @@ ifeq (,$(LD_LIBRARY_PATH))
 LD_LIBRARY_PATH := $(XILINX_XRT)/lib
 else
 LD_LIBRARY_PATH := $(XILINX_XRT)/lib:$(LD_LIBRARY_PATH)
-endif
-ifneq (,$(wildcard $(XILINX_VITIS)/bin/ldlibpath.sh))
-export LD_LIBRARY_PATH := $(shell $(XILINX_VITIS)/bin/ldlibpath.sh $(XILINX_VITIS)/lib/lnx64.o):$(LD_LIBRARY_PATH)
 endif
 
 # check target
@@ -191,4 +197,5 @@ RM = rm -f
 RMDIR = rm -rf
 
 MV = mv -f
+CP = cp -rf
 ECHO:= @echo
