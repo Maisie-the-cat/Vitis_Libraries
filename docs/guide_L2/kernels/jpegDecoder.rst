@@ -13,73 +13,74 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 
-.. _l2_manual_jpeg_decoder:
 
+*************************************************
+Internal Design of jpegDecoder
+*************************************************
+
+
+Overview
+========
+This API is decoder supports the 'Sequential DCT-based mode' of ISO/IEC 10918-1 standard. It is a high-performance implementation based-on Xilinx HLS design methodolygy. It can process 1 Huffman token and create up to 8 DCT coeffiects within one cycle. It is also an easy-to-use decoder as it can direct parser the JPEG file header without help of software functions.
+
+As an independent IP, L1 API is the key circuit of L2 API.  
+L2 API runs as a kernel demo, which can also show the overall performance of the circuit.
+
+It can be seen from the benchmark of the API that the decoding speed of huffman decoder(L1 IP) is usually faster than that of iDCT(in L2 kernel). In practical applications, jpeg decoder is often used as the front module of the entire codec board.
+
+Algorithm
 ============
-JPEG Decoder
+JPEG Decoder algorithm implementation:
+
+Figure 1 : jpegDecoder kernel work flow
+
+.. _my-figure-jpegDec-1:
+.. figure:: /images/jpegDec/jpegL2flow.png
+      :alt: Figure 1 jpegDecoder kernel work flow on FPGA
+      :width: 20%
+      :align: center
+
+The output stream will be recoverd to a .yuv file by the host code and be stored to the folder of the input jpeg.
+ 
+Implemention
 ============
+The input JPEG and output Features:
 
-Jpeg Decoder example resides in ``L2/demos/jpegDec`` directory. The tutorial provides a step-by-step guide that covers commands for building and running kernel.
+Table 1 : jpegDecoder Features
 
-Executable Usage
-===============
+.. table:: Table 1 jpegDecoder Features
+    :align: center
 
-* **Work Directory(Step 1)**
+    +-------------------+-----------------------------------------------------------------------+
+    |    jpegDecoder    |                               Status                                  |
+    +===================+=======================================================================+
+    |       Input       |  support JPEG that scaned by baseline sequential processing           |
+    |                   |  8-bit precision                                                      |
+    +-------------------+-----------------------------------------------------------------------+
+    |      Output       |  YUV with the mcu scan order                                          |
+    +-------------------+-----------------------------------------------------------------------+
+    |   Output info     | Image width, height, scan format, quantization tables, number of mcu, |
+    |                   | other details...   the reason for the decoding error if there is      |
+    +-------------------+-----------------------------------------------------------------------+
+    |    performance    |  decode one Huffman symbol in 1 cycle                                 |
+    |                   |  Output YUV raw data 8 Byte per cycle with the mcu scan order         |
+    +-------------------+-----------------------------------------------------------------------+
 
-The steps for library download and environment setup can be found in :ref:`l2_vitis_codec`. For getting the design,
+The algorithm implemention is shown as the figure below:
 
-.. code-block:: bash
+Figure 2 : jpegDecoder architecture on FPGA
 
-   cd L2/demos/jpegDec
+.. _my-figure-jpegDec-2:
+.. figure:: /images/jpegDec/jpegL2architecture.png
+      :alt: Figure 2 jpegDecoder architecture on FPGA
+      :width: 80%
+      :align: center
 
-* **Build kernel(Step 2)**
+As we can see from the figure:
 
-Run the following make command to build your XCLBIN and host binary targeting a specific device. Please be noticed that this process will take a long time, maybe couple of hours.
-
-.. code-block:: bash
-
-   make run TARGET=hw DEVICE=xilinx_u250_xdma_201830_2
-
-* **Run kernel(Step 3)**
-
-To get the benchmark results, please run the following command.
-
-.. code-block:: bash
-
-   ./build_dir.hw.xilinx_u250_xdma_201830_2/host.exe -xclbin build_dir.hw.xilinx_u250_xdma_201830_2/jpegDecoder.xclbin -JPEGFile android.jpg
-
-JPEG Decoder Input Arguments:
-
-.. code-block:: bash
-
-   Usage: host.exe -[-xclbin -dataSetDir -refDir]
-          -xclbin:    the kernel name
-          -JPEGFile:  the path point to input *.jpg
-
-Note: Default arguments are set in Makefile, you can use other :ref:`pictures` listed in the table.
-
-* **Example output(Step 4)** 
-
-.. code-block:: bash
-
-   Found Platform
-   Platform Name: Xilinx
-   INFO: Found Device=xilinx_u250_xdma_201830_2
-   INFO: Importing build_dir.hw.xilinx_u250_xdma_201830_2/jpegDecoder.xclbin
-   Loading: 'build_dir.hw.xilinx_u250_xdma_201830_2/jpegDecoder.xclbin'
-   INFO: Kernel has been created
-   INFO: Finish kernel setup
-   ...
-
-   INFO: Finish kernel execution
-   INFO: Finish E2E execution
-   INFO: Data transfer from host to device: 40 us
-   INFO: Data transfer from device to host: 6 us
-   INFO: Average kernel execution per run: 988 us
-   ...
-
-   INFO: android.yuv will be generated from the jpeg decoder's output
-   INFO: android.yuv is generated correctly
+The design uses the special statistical characteristics of jpeg compression, that is,  
+in most cases, the (huffman length + value length) is less than 15,  
+and each clock cycle can solve a huffman symbol.
 
 Profiling
 =========
@@ -87,38 +88,16 @@ Profiling
 The hardware resource utilizations are listed in the following table.
 Different tool versions may result slightly different resource.
 
+Table 2 : Hardware resources for kernelJpegDecoder
 
-.. table:: Table 1 IP resources for jpegDecoder with jfif parser and huffman decoder
+.. table:: Table 2 Hardware resources for kernelJpegDecoder in U50
     :align: center
 
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-    |           IP          |   BRAM   |   URAM   |    DSP   |    FF    |   LUT   | Frequency(MHz)  |
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-    | kernel_parser_decoder |     5    |     0    |    12    |    7615  |   8382  |       257       |
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-
-.. table:: Table 2 Hardware resources for jpegDecoder with jfif parser, huffman decoder, idct
-    :align: center
-
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-    |        Kernel         |   BRAM   |   URAM   |    DSP   |    FF    |   LUT   | Frequency(MHz)  |
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-    |      jpegDecoder      |     7    |     0    |    39    |   12298  |  13417  |       257       |
-    +-----------------------+----------+----------+----------+----------+---------+-----------------+
-
-To check the output yuv file, download https://sourceforge.net/projects/raw-yuvplayer/ . 
-Then upload the rebuild_image.yuv, set the right sample radio and custom size on the software, and check the yuv file.
-
-Table 3 : Jpeg Decoder profiling
-
-.. image:: /images/jpegDecoderpofile.png
-   :alt: Resource utilization of SingleSourceShortestPath
-   :width: 70%
-   :align: center
-
-.. note::
-    | 1. MAX_DEC_PIX is for benchmark. If testcase image is larger than 20M, the value of MAX_DEC_PIX should be enlarged following the size of image.   
-    | 2. MAXCMP_BC is for benchmark. If testcase image is larger than 20M, the value of MAXCMP_BC should be enlarged following the size of image.   
+    +-------------------+----------+----------+----------+----------+---------+-----------------+
+    |    Kernel         |   BRAM   |   URAM   |    DSP   |    FF    |   LUT   | Frequency(MHz)  |
+    +-------------------+----------+----------+----------+----------+---------+-----------------+
+    | kernelJpegDecoder |    28    |     0    |    39    |  23652   |  24591  |       243       |
+    +-------------------+----------+----------+----------+----------+---------+-----------------+
 
 .. toctree::
    :maxdepth: 1
