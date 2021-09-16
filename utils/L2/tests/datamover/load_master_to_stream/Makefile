@@ -50,6 +50,7 @@ help::
 	$(ECHO) ""
 
 # ##################### Setting up default value of TARGET ##########################
+#
 TARGET ?= hw_emu
 TARGET ?= sw_emu
 
