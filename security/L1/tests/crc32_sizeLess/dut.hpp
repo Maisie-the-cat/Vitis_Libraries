@@ -21,11 +21,11 @@
  */
 
 #include "xf_security/crc32.hpp"
-#define W 16
+#define W 64
 
 void dut(hls::stream<ap_uint<32> >& crcInitStrm,
          hls::stream<ap_uint<8 * W> >& inStrm,
-         hls::stream<ap_uint<5> >& inPackLenStrm,
+         hls::stream<ap_uint<7> >& inPackLenStrm,
          hls::stream<bool>& endInPackStrm,
          hls::stream<ap_uint<32> >& outStrm,
          hls::stream<bool>& endOutStrm);

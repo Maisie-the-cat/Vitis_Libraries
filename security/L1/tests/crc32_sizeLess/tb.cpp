@@ -38,7 +38,7 @@ int main() {
 
     hls::stream<ap_uint<32> > crcInitStrm;
     hls::stream<ap_uint<W * 8> > inStrm;
-    hls::stream<ap_uint<5> > inPackLenStrm;
+    hls::stream<ap_uint<7> > inPackLenStrm;
     hls::stream<bool> endInPackLenStrm;
     hls::stream<ap_uint<32> > outStrm;
     hls::stream<bool> endOutStrm;
@@ -49,12 +49,12 @@ int main() {
         for (int i = 0; i < (size + W - 1) / W; i++) {
             inStrm.write(in[i]);
             if ((i * W + W) <= size) {
-                inPackLenStrm.write(ap_uint<5>(W));
+                inPackLenStrm.write(ap_uint<7>(W));
             } else {
-                inPackLenStrm.write(ap_uint<5>(size % W));
+                inPackLenStrm.write(ap_uint<7>(size % W));
             }
         }
-        inPackLenStrm.write(ap_uint<5>(0));
+        inPackLenStrm.write(ap_uint<7>(0));
         endInPackLenStrm.write(false);
     }
     endInPackLenStrm.write(true);
