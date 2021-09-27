@@ -36,13 +36,13 @@ Resource Utilization
 ~~~~~~~~~~~~~~~~~~~~~
 
 Table below presents resource utilization of Xilinx Zlib Compress/Decompress
-kernels. The final Fmax achieved is 287MHz 
+kernels. The final Fmax achieved is 300MHz. 
 
 
 ========== ===== ====== ===== ===== ===== 
 Flow       LUT   LUTMem REG   BRAM  URAM 
 ========== ===== ====== ===== ===== ===== 
-Compress   54.7K 7.9K   49.1K 127   64    
+Compress   54K   7.5K   48.5K  127   64    
 ========== ===== ====== ===== ===== ===== 
 
 Performance Data

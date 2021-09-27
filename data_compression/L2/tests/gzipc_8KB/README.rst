@@ -36,13 +36,13 @@ Resource Utilization
 ~~~~~~~~~~~~~~~~~~~~~
 
 Table below presents resource utilization of Xilinx GZip Compress/Decompress
-kernels. The final Fmax achieved is 281MHz 
+kernels. The final Fmax achieved is 300MHz.
 
 
 ========== ===== ====== ===== ===== ===== 
 Flow       LUT   LUTMem REG   BRAM  URAM 
 ========== ===== ====== ===== ===== ===== 
-Compress   79.4K 11K    67.7K 111   48    
+Compress   57.2K 8.6K   52.5K 101   48    
 ========== ===== ====== ===== ===== ===== 
 
 Performance Data
