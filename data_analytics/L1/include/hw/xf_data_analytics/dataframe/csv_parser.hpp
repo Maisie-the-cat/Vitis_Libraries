@@ -27,7 +27,7 @@
 #include "xf_data_analytics/common/obj_interface.hpp"
 #include "xf_data_analytics/dataframe/df_utils.hpp"
 #include "xf_data_analytics/dataframe/parser_blocks/read_block.hpp"
-#include "xf_data_analytics/dataframe/parser_blocks/parse_block.hpp"
+#include "xf_data_analytics/dataframe/parser_blocks/csv_parse_block.hpp"
 
 #ifndef __SYNTHESIS__
 #include <iostream>
