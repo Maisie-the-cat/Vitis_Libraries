@@ -1,5 +1,5 @@
 /*
- * Copyright 2021 Xilinx, Inc.
+ * Copyright 2022 Xilinx, Inc.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,6 +14,13 @@
  */
 #ifndef __FFT_R2COMB_TWIDDLE_LUT_H__
 #define __FFT_R2COMB_TWIDDLE_LUT_H__
+
+#ifndef INLINE_DECL
+#define INLINE_DECL inline __attribute__((always_inline))
+#endif
+#ifndef NOINLINE_DECL
+#define NOINLINE_DECL inline __attribute__((noinline))
+#endif
 
 // The values in this file were created using twiddle.c, then hand copied over.
 // namespace xf { namespace dsp { namespace aie { namespace fft {
@@ -49176,13 +49183,13 @@ static constexpr cfloat r2_twiddle_master_cfloat[kR2MasterTableSize] = {
     {-1.000000000, -0.000191748}, {-1.000000000, -0.000095874}};
 
 template <typename TT_TWIDDLE>
-inline constexpr TT_TWIDDLE* fnGetR2TwiddleMasterBase(){};
+INLINE_DECL constexpr TT_TWIDDLE* fnGetR2TwiddleMasterBase(){};
 template <>
-inline constexpr cint16* fnGetR2TwiddleMasterBase<cint16>() {
+INLINE_DECL constexpr cint16* fnGetR2TwiddleMasterBase<cint16>() {
     return (cint16*)r2_twiddle_master_cint16;
 };
 template <>
-inline constexpr cfloat* fnGetR2TwiddleMasterBase<cfloat>() {
+INLINE_DECL constexpr cfloat* fnGetR2TwiddleMasterBase<cfloat>() {
     return (cfloat*)r2_twiddle_master_cfloat;
 };
 
