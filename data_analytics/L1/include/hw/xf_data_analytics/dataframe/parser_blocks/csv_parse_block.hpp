@@ -19,7 +19,7 @@
  */
 #ifndef XF_DATA_ANALYTICS_L1_DATAFRAME_CSV_PARSE_BLOCK_HPP
 #define XF_DATA_ANALYTICS_L1_DATAFRAME_CSV_PARSE_BLOCK_HPP
-#include "xf_data_analytics/dataframe/parser_blocks/line_parser.hpp"
+#include "xf_data_analytics/dataframe/parser_blocks/csv_line_parser.hpp"
 #include "xf_data_analytics/dataframe/parser_blocks/parse_double.hpp"
 #include "xf_data_analytics/dataframe/parser_blocks/parse_date.hpp"
 #include "xf_data_analytics/dataframe/df_utils.hpp"
@@ -310,7 +310,7 @@ static void mergeField(const ap_uint<9> num_of_column,
     bool e0 = i_empty_ln_strm.read();
     bool e = false;
     while (!e && e0 && num_of_column > 0) {
-#pragma HLS pipeline II = 2
+#pragma HLS pipeline II = 2 style = flp
         ap_uint<64> d;
         ap_uint<4> byte_vld;
         bool e_vld;
