@@ -43,6 +43,9 @@
         }
     }, 
     "v++": {
+        "build_datafiles": [
+            "PROJECT/advanced.cfg"
+        ],
         "compiler": {
             "includepaths": [
                  "LIB_DIR/L2/include",
@@ -53,12 +56,16 @@
             "symbols": [
                 "SLR_PE_NUM=16",
                 "FPGA"
+            ],
+            "clflags": [
+                "--config PROJECT/advanced.cfg"
             ]
         }
     }, 
     "containers": [
         {
-            "name": "pairhmm",  
+            "name": "pairhmm", 
+            "ldclflags": "--kernel_frequency 250 --config PROJECT/auto_pairhmm.cfg",  
             "accelerators": [
                 {
                     "name": "pairhmm", 
