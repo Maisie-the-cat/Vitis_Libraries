@@ -55,23 +55,31 @@ else ifeq ($(POINT_SIZE), 65536)
 	PT_SIZE_PWR       := 16
 endif
 
+ifeq ($(AIE_VARIANT), 1)
+INPUTS_PER_TILE = 2
+else ifeq ($(AIE_VARIANT), 2)
+INPUTS_PER_TILE = 1
+else
+INPUTS_PER_TILE = 1
+endif
+
 ifeq ($(API_IO),0)
 	NUM_INPUTS := 1
 else
 	ifeq ($(PARALLEL_POWER), 0)
-		NUM_INPUTS := 2
+		NUM_INPUTS=$$((1*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 1)
-		NUM_INPUTS := 4
+		NUM_INPUTS=$$((2*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 2)
-		NUM_INPUTS := 8
+		NUM_INPUTS=$$((4*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 3)
-		NUM_INPUTS := 16
+		NUM_INPUTS=$$((8*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 4)
-		NUM_INPUTS := 32
+		NUM_INPUTS=$$((16*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 5)
-		NUM_INPUTS := 64
+		NUM_INPUTS=$$((32*$(INPUTS_PER_TILE)))
 	else ifeq ($(PARALLEL_POWER), 6)
-		NUM_INPUTS := 128
+		NUM_INPUTS=$$((64*$(INPUTS_PER_TILE)))
 	endif
 endif
 
@@ -83,7 +91,7 @@ endif
 
 NUM_OUTPUTS = $(NUM_INPUTS)
 
-PARAM_MAP = DATA_TYPE $(DATA_TYPE) TWIDDLE_TYPE $(TWIDDLE_TYPE) POINT_SIZE $(POINT_SIZE) FFT_NIFFT $(FFT_NIFFT) SHIFT $(SHIFT) CASC_LEN $(CASC_LEN) DYN_PT_SIZE $(DYN_PT_SIZE) WINDOW_VSIZE $(WINDOW_VSIZE) PARALLEL_POWER $(PARALLEL_POWER) API_IO $(API_IO)
+PARAM_MAP = DATA_TYPE $(DATA_TYPE) TWIDDLE_TYPE $(TWIDDLE_TYPE) POINT_SIZE $(POINT_SIZE) FFT_NIFFT $(FFT_NIFFT) SHIFT $(SHIFT) CASC_LEN $(CASC_LEN) DYN_PT_SIZE $(DYN_PT_SIZE) WINDOW_VSIZE $(WINDOW_VSIZE) PARALLEL_POWER $(PARALLEL_POWER) API_IO $(API_IO) AIE_VARIANT $(AIE_VARIANT)
 
 HELPER:= $(HELPER_CUR_DIR)/.HELPER
 
@@ -123,7 +131,7 @@ prep_aie_out:
 check_op_ref: prep_x86_out prep_aie_out
 	@perl $(HELPER_ROOT_DIR)/L2/tests/aie/common/scripts/ssr_split_zip.pl --file $(UUT_SIM_FILE) --type $(DATA_TYPE) --ssr $(NUM_OUTPUTS) --zip --dual 0 -k $(DYN_PT_HEADER_MODE) -w ${WINDOW_VSIZE} ;\
 	perl $(HELPER_ROOT_DIR)/L2/tests/aie/common/scripts/ssr_split_zip.pl --file $(REF_SIM_FILE) --type $(DATA_TYPE) --ssr $(NUM_OUTPUTS) --zip --dual 0 -k $(DYN_PT_HEADER_MODE) -w ${WINDOW_VSIZE} ;\
-	tclsh $(HELPER_ROOT_DIR)/L2/tests/aie/common/scripts/diff.tcl ./data/uut_output.txt ./data/ref_output.txt ./logs/diff.txt $(DIFF_TOLERANCE)
+	tclsh $(HELPER_ROOT_DIR)/L2/tests/aie/common/scripts/diff.tcl ./data/uut_output.txt ./data/ref_output.txt ./logs/diff.txt $(DIFF_TOLERANCE) $(CC_TOLERANCE) $(DIFF_MODE)
 
 get_status: check_op_ref
 	tclsh $(HELPER_ROOT_DIR)/L2/tests/aie/common/scripts/get_common_config.tcl $(STATUS_FILE) ./ UUT_KERNEL $(UUT_KERNEL) $(PARAM_MAP)

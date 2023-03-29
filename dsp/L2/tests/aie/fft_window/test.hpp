@@ -25,6 +25,7 @@
 #include "uut_config.h"
 #include "test_stim.hpp"
 
+#include "device_defs.h"
 #include "fft_window_fns.hpp"
 
 #define Q(x) #x
@@ -77,8 +78,9 @@ class test_graph : public graph {
     std::array<COEFF_TYPE, POINT_SIZE*(DYN_PT_SIZE + 1)> weights;
 
    public:
+    static constexpr int kStreamsPerTile = get_input_streams_core_module(); // a device trait
     static constexpr int kAPIFactor =
-        API_IO == 0 ? 1 : 2; // two ports per kernel for stream, 1 port per kernel for windows.
+        API_IO == 0 ? 1 : kStreamsPerTile; // two ports per kernel for stream(AIE1), 1 port per kernel for windows.
     std::array<input_plio, UUT_SSR * kAPIFactor> in;
     std::array<output_plio, UUT_SSR * kAPIFactor> out;
 

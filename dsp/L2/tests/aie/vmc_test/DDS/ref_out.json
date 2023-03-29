@@ -1,7 +1,7 @@
 {
-    "graphSourceFile": "DDS_8e251ae8.cpp",
-    "graphName": "DDS_8e251ae8",
-    "graphHeaderFile": "DDS_8e251ae8.h",
+    "graphSourceFile": "DDS_f7bf5f94.cpp",
+    "graphName": "DDS_f7bf5f94",
+    "graphHeaderFile": "DDS_f7bf5f94.h",
     "graphSearchPath": [
         "L2/include/aie",
         "L2/tests/aie/common/inc",
@@ -17,7 +17,7 @@
             "portkind": "window",
             "direction": "out",
             "basictype": "int16",
-            "windowsize": 4096,
+            "windowsize": 128,
             "margin": 0,
             "synchronicity": "sync",
             "isArray": false,
@@ -26,5 +26,5 @@
             "isStdComplex": false
         }
     ],
-    "graphSourceFileUpdated": false
+    "graphSourceFileUpdated": true
 }
