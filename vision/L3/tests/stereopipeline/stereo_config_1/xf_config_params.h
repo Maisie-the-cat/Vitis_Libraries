@@ -1,5 +1,6 @@
 /*
- * Copyright 2019 Xilinx, Inc.
+ * Copyright (C) 2019-2022, Xilinx, Inc.
+ * Copyright (C) 2022-2023, Advanced Micro Devices, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +14,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef _XF_STEREO_PIPELINE_CONFIG_H_
+#define _XF_STEREO_PIPELINE_CONFIG_H_
+
+#include "hls_stream.h"
+#include "common/xf_common.hpp"
+#include "common/xf_utility.hpp"
+#include "imgproc/xf_stereo_pipeline.hpp"
+#include "imgproc/xf_remap.hpp"
+#include "imgproc/xf_stereolbm.hpp"
+#include "xf_config_params.h"
+
+/* config width and height */
+#define XF_HEIGHT 1080
+#define XF_WIDTH 1920
+
+#define XF_CV_DEPTH_MAT_L 2
+#define XF_CV_DEPTH_MAT_R 2
+#define XF_CV_DEPTH_MAT_DISP 2
+#define XF_CV_DEPTH_MAP_XL 2
+#define XF_CV_DEPTH_MAP_YL 2
+#define XF_CV_DEPTH_MAP_XR 2
+#define XF_CV_DEPTH_MAP_YR 2
+#define XF_CV_DEPTH_LEFT_REMAPPED 2
+#define XF_CV_DEPTH_RIGHT_REMAPPED 2
 
 #define NO_OF_DISPARITIES 48
 
@@ -31,12 +56,11 @@
 #define OUTPUT_PTR_WIDTH 32
 
 #define XF_USE_URAM false
-#define XF_CV_DEPTH_MAT_L 2
-#define XF_CV_DEPTH_MAT_R 2
-#define XF_CV_DEPTH_MAT_DISP 2
-#define XF_CV_DEPTH_MAP_XL 2
-#define XF_CV_DEPTH_MAP_YL 2
-#define XF_CV_DEPTH_MAP_XR 2
-#define XF_CV_DEPTH_MAP_YR 2
-#define XF_CV_DEPTH_LEFT_REMAPPED 2
-#define XF_CV_DEPTH_RIGHT_REMAPPED 2
+
+#define XF_CAMERA_MATRIX_SIZE 9
+#define XF_DIST_COEFF_SIZE 5
+#define XF_NPPCX XF_NPPC1
+#define IN_TYPE ap_uint<8>
+#define OUT_TYPE ap_uint<16>
+
+#endif // _XF_STEREO_PIPELINE_CONFIG_H_

@@ -1,5 +1,6 @@
 /*
- * Copyright 2019 Xilinx, Inc.
+ * Copyright (C) 2019-2022, Xilinx, Inc.
+ * Copyright (C) 2022-2023, Advanced Micro Devices, Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,10 +14,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+#ifndef _XF_LETTERBOX_CONFIG_
+#define _XF_LETTERBOX_CONFIG_
 
-/* Input/output port width */
-#define INPUT_PTR_WIDTH 128
-#define OUTPUT_PTR_WIDTH 128
+#include <hls_stream.h>
+#include <ap_int.h>
+#include "common/xf_common.hpp"
+#include "common/xf_utility.hpp"
+#include "xf_config_params.h"
+#include "imgproc/xf_resize.hpp"
+#include "dnn/xf_insertBorder.hpp"
+
+#define XF_CV_DEPTH_IN_0 2
+#define XF_CV_DEPTH_OUT_1 2
+#define XF_CV_DEPTH_OUT_2 2
 
 /* Parameter for Resize kernel */
 #define WIDTH 1920    // Maximum Input image width
@@ -29,9 +40,14 @@
 #define GRAY 0
 /* Interpolation type*/
 #define INTERPOLATION 1
-#define MPC 1
-#define SPC 0
 
-#define XF_CV_DEPTH_IN_0 2
-#define XF_CV_DEPTH_OUT_1 2
-#define XF_CV_DEPTH_OUT_2 2
+#define XF_NPPCX XF_NPPC4
+
+#define IN_TYPE XF_8UC3
+#define OUT_TYPE XF_8UC3
+
+/* Input/output port width */
+#define INPUT_PTR_WIDTH 128
+#define OUTPUT_PTR_WIDTH 128
+
+#endif
