@@ -1,7 +1,6 @@
 {
-    "graphSourceFile": "DDS_f7bf5f94.cpp",
-    "graphName": "DDS_f7bf5f94",
-    "graphHeaderFile": "DDS_f7bf5f94.h",
+    "graphName": "DDS_afcf1dcd",
+    "graphHeaderFile": "DDS_afcf1dcd.h",
     "graphSearchPath": [
         "L2/include/aie",
         "L2/tests/aie/common/inc",
@@ -26,5 +25,5 @@
             "isStdComplex": false
         }
     ],
-    "graphSourceFileUpdated": true
+    "graphSourceFileUpdated": false
 }

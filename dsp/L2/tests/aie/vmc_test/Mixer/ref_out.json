@@ -1,7 +1,6 @@
 {
-    "graphSourceFile": "Mixer_e60c1162.cpp",
-    "graphName": "Mixer_e60c1162",
-    "graphHeaderFile": "Mixer_e60c1162.h",
+    "graphName": "Mixer_f965d91e",
+    "graphHeaderFile": "Mixer_f965d91e.h",
     "graphSearchPath": [
         "L2/include/aie",
         "L2/tests/aie/common/inc",
@@ -14,19 +13,6 @@
     "ports": [
         {
             "name": "in1[0]",
-            "portkind": "window",
-            "direction": "in",
-            "basictype": "int16",
-            "windowsize": 128,
-            "margin": 0,
-            "synchronicity": "sync",
-            "isArray": false,
-            "numElements": 1,
-            "isComplex": true,
-            "isStdComplex": false
-        },
-        {
-            "name": "in2[0]",
             "portkind": "window",
             "direction": "in",
             "basictype": "int16",
@@ -52,5 +38,5 @@
             "isStdComplex": false
         }
     ],
-    "graphSourceFileUpdated": true
+    "graphSourceFileUpdated": false
 }

@@ -1,7 +1,6 @@
 {
-    "graphSourceFile": "Mixer_Stream_3de4443e.cpp",
-    "graphName": "Mixer_Stream_3de4443e",
-    "graphHeaderFile": "Mixer_Stream_3de4443e.h",
+    "graphName": "Mixer_Stream_fd015af4",
+    "graphHeaderFile": "Mixer_Stream_fd015af4.h",
     "graphSearchPath": [
         "L2/include/aie",
         "L2/tests/aie/common/inc",
@@ -14,19 +13,6 @@
     "ports": [
         {
             "name": "in1[0]",
-            "portkind": "stream",
-            "direction": "in",
-            "basictype": "int16",
-            "windowsize": 0,
-            "margin": 0,
-            "synchronicity": "sync",
-            "isArray": true,
-            "numElements": 32,
-            "isComplex": true,
-            "isStdComplex": false
-        },
-        {
-            "name": "in2[0]",
             "portkind": "stream",
             "direction": "in",
             "basictype": "int16",
@@ -52,5 +38,5 @@
             "isStdComplex": false
         }
     ],
-    "graphSourceFileUpdated": true
+    "graphSourceFileUpdated": false
 }
