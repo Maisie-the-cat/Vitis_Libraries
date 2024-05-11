@@ -1,6 +1,6 @@
 {
     "spec": "vmc_fir_sr_sym.json",
-    "outdir": "./xmc_aie_lib/FIR_Symmetric_61ec160c",
+    "outdir": "./xmc_aie_lib/FIR_Symmetric_7606e633",
     "parameters": {
         "data_type": "cint16",
         "coef_type": "int16",
@@ -28,7 +28,7 @@
         "fir_length": 32,
         "input_window_size": 256,
         "shift_val": 0,
-        "rnd_mode": 2,
+        "rnd_mode": 0,
         "sat_mode": 0,
         "casc_length": 1,
         "AIE_VARIANT": 1

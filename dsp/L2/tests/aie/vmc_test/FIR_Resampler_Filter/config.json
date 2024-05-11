@@ -1,6 +1,6 @@
 {
     "spec": "vmc_fir_resampler.json",
-    "outdir": "./xmc_aie_lib/FIR_Resampler_Filter_792d46dd",
+    "outdir": "./xmc_aie_lib/FIR_Resampler_Filter_725bf587",
     "parameters": {
         "data_type": "cint16",
         "coef_type": "int16",
@@ -43,7 +43,7 @@
         "decimate_factor": 2,
         "input_window_size": 256,
         "shift_val": 0,
-        "rnd_mode": 2,
+        "rnd_mode": 0,
         "sat_mode": 0,
         "interp_poly": 1,
         "deci_poly": 1,

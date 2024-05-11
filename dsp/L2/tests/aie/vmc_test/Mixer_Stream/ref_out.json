@@ -1,6 +1,6 @@
 {
-    "graphName": "Mixer_Stream_fd015af4",
-    "graphHeaderFile": "Mixer_Stream_fd015af4.h",
+    "graphName": "Mixer_Stream_61471dcb",
+    "graphHeaderFile": "Mixer_Stream_61471dcb.h",
     "graphSearchPath": [
         "L2/include/aie",
         "L2/tests/aie/common/inc",

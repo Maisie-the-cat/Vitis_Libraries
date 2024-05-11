@@ -1,6 +1,6 @@
 {
     "spec": "vmc_stream_fft_window.json",
-    "outdir": "./xmc_aie_lib/Window_Function_Stream_b02a7c95",
+    "outdir": "./xmc_aie_lib/Window_Function_Stream_2c6c3baa",
     "parameters": {
         "data_type": "cint16",
         "coeff_type": "int16",

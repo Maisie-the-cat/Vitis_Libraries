@@ -1,6 +1,6 @@
 {
     "spec": "vmc_fir_interpolate_hb.json",
-    "outdir": "./xmc_aie_lib/FIR_Halfband_Interpolator_60bdea22",
+    "outdir": "./xmc_aie_lib/FIR_Halfband_Interpolator_aa338fe7",
     "parameters": {
         "data_type": "cint16",
         "coef_type": "int16",
@@ -21,7 +21,7 @@
         "fir_length": 31,
         "input_window_size": 256,
         "shift_val": 0,
-        "rnd_mode": 2,
+        "rnd_mode": 0,
         "sat_mode": 0,
         "interp_poly": 1,
         "upshift_ct": 0,

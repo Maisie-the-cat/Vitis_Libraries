@@ -1,6 +1,6 @@
 {
     "spec": "vmc_stream_fir_decimate_sym.json",
-    "outdir": "./xmc_aie_lib/FIR_Symmetric_Decimation_Stream_62230244",
+    "outdir": "./xmc_aie_lib/FIR_Symmetric_Decimation_Stream_c0f4d2e0",
     "parameters": {
         "data_type": "cint16",
         "coef_type": "int16",
@@ -29,7 +29,7 @@
         "decimate_factor": 2,
         "input_window_size": 256,
         "shift_val": 0,
-        "rnd_mode": 2,
+        "rnd_mode": 0,
         "sat_mode": 0,
         "ssr": 1,
         "casc_length": 1,
