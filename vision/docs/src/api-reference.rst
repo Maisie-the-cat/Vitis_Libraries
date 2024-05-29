@@ -1609,6 +1609,7 @@ The following table describes the template and the function parameters.
     |   dst           | Output image.                                                                                                                |
     +-----------------+------------------------------------------------------------------------------------------------------------------------------+
     |   thresh        | Threshold value, which is used in gray world white balance method to compute average pixel values below the threshold value. |
+    |                 | Computed as (int)(thresh_float * 256)                                                                                        |
     +-----------------+------------------------------------------------------------------------------------------------------------------------------+
     |   inputMin      | Input image range minimum value.                                                                                             |
     +-----------------+------------------------------------------------------------------------------------------------------------------------------+
@@ -2638,7 +2639,7 @@ contrast. The Blacklevelcorrection algorithm corrects the black and white levels
      void blackLevelCorrection(xf::cv::Mat<SRC_T, MAX_ROWS, MAX_COLS, NPPC, XFCVDEPTH_IN>& _Src,
                                xf::cv::Mat<SRC_T, MAX_ROWS, MAX_COLS, NPPC, XFCVDEPTH_OUT>& _Dst,
                                XF_CTUNAME(SRC_T, NPPC) black_level,
-                               float mul_value)
+                               unsigned int mul_value)
 .. rubric:: Parameter Descriptions
 
 
@@ -2680,7 +2681,8 @@ The following table describes the template and the function parameters.
    | \black_level    | Black level value                                         |
    +-----------------+-----------------------------------------------------------+
    | \mul_value      | Multiplication factor for blacklevel correction;          |      
-   |                 | which is computed as maxlevel/(maxlevel-blacklevel)       |
+   |                 | which is computed as                                      |
+   |                 | (unsigned int)((maxlevel/(maxlevel-blacklevel)) * 65536)  |
    +-----------------+-----------------------------------------------------------+
 
 
@@ -7757,9 +7759,11 @@ Color correction matrix algorithm converts the input image color format to outpu
 
 .. code:: c
 
-    template <int CCM_TYPE, int SRC_T, int DST_T, int ROWS, int COLS, int NPC = 1, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
+    template <int SRC_T, int DST_T, int ROWS, int COLS, int NPC = 1, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
     void colorcorrectionmatrix(xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_IN_1>& _src_mat,
-                               xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_OUT_1>& _dst_mat)
+                               xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_OUT_1>& _dst_mat
+                                     signed int ccm_matrix[3][3],
+                                     signed int offsetarray[3])
 
 .. rubric:: Parameter Descriptions
 
@@ -7770,8 +7774,6 @@ The following table describes template parameters and arguments of the function.
    +--------------------------+-----------------------------------------------------------+
    | Parameter                | Description                                               |
    +==========================+===========================================================+
-   | CCM_TYPE                 | colorcorrection matrix.                                   |
-   +--------------------------+-----------------------------------------------------------+
    | SRC_T                    | Input pixel type. 8/10/12/16-bit unsigned, 3 channel are  |
    |                          | supported (XF_8UC3, XF_10UC3, XF_12UC3, XF_16UC3).        |
    +--------------------------+-----------------------------------------------------------+
@@ -7793,6 +7795,12 @@ The following table describes template parameters and arguments of the function.
    | _src_mat                 | Input image                                               |
    +--------------------------+-----------------------------------------------------------+
    | _dst_mat                 | Output image                                              |
+   +--------------------------+-----------------------------------------------------------+
+   | ccm_matrix               | ccm_matrix                                                |
+   |                          | Computed as (signed int)(ccm_matrix_float * 1048576)      |
+   +--------------------------+-----------------------------------------------------------+
+   | offsetarray              | offsetarray                                               |
+   |                          | Computed as (signed int)(offsetarray_float * 1048576)     |
    +--------------------------+-----------------------------------------------------------+
    
 .. rubric:: Resource Utilization
@@ -8733,8 +8741,8 @@ single-CCD digital cameras.
 
 .. code:: c
 
-   template<int BFORMAT, int SRC_T, int DST_T, int ROWS, int COLS, int NPC, bool USE_URAM=false, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
-   void demosaicing(xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_IN_1> &src_mat, xf::cv::Mat<DST_T, ROWS, COLS, NPC, XFCVDEPTH_OUT_1> &dst_mat)
+   template<int SRC_T, int DST_T, int ROWS, int COLS, int NPC, bool USE_URAM=false, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
+   void demosaicing(xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_IN_1> &src_mat, xf::cv::Mat<DST_T, ROWS, COLS, NPC, XFCVDEPTH_OUT_1> &dst_mat, unsigned short& bformat)
 
 
 .. rubric:: Parameter Descriptions
@@ -8747,10 +8755,6 @@ The following table describes the template and the function parameters.
    +-----------------------+------------------------------------------------------+
    | Parameter             | Description                                          |
    +=======================+======================================================+
-   | BFORMAT               | Input Bayer pattern. XF_BAYER_BG, XF_BAYER_GB,       |
-   |                       | XF_BAYER_GR, and XF_BAYER_RG are the supported       |
-   |                       | values.                                              |
-   +-----------------------+------------------------------------------------------+
    | SRC_T                 | Input pixel type. 8-bit, unsigned,1 channel          |
    |                       | (XF_8UC1) and 16-bit, unsigned, 1                    |
    |                       | channel (XF_16UC1) are supported.                    |
@@ -8779,6 +8783,10 @@ The following table describes the template and the function parameters.
    | \_src_mat             | Input image                                          |
    +-----------------------+------------------------------------------------------+
    | \_dst_mat             | Output image                                         |
+   +-----------------------+------------------------------------------------------+
+   | bformat               | Input Bayer pattern. XF_BAYER_BG, XF_BAYER_GB,       |
+   |                       | XF_BAYER_GR, and XF_BAYER_RG are the supported       |
+   |                       | values.                                              |
    +-----------------------+------------------------------------------------------+
 
 
@@ -9416,7 +9424,7 @@ The gain control modules improve the overall brightness of the input image. In t
 
 .. code:: c
 
-   template <int BFORMAT, int SRC_T, int ROWS, int COLS, int NPC = 1, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
+   template <int SRC_T, int ROWS, int COLS, int NPC = 1, int XFCVDEPTH_IN_1 = _XFCVDEPTH_DEFAULT, int XFCVDEPTH_OUT_1 = _XFCVDEPTH_DEFAULT>
             void gaincontrol(xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_IN_1>& src,
                              xf::cv::Mat<SRC_T, ROWS, COLS, NPC, XFCVDEPTH_OUT_1>& dst,
                              unsigned short rgain,
@@ -9450,6 +9458,10 @@ The following table describes the template and the function parameters.
     | rgain                 | gain value for red channel in Q9.7 format                          |
     +-----------------------+--------------------------------------------------------------------+
     | bgain                 | gain value for red channel in Q9.7 format                          |
+    +-----------------------+--------------------------------------------------------------------+
+    | bformat               | Input Bayer pattern. XF_BAYER_BG, XF_BAYER_GB,                     |
+    |                       | XF_BAYER_GR, and XF_BAYER_RG are the supported                     |
+    |                       | values.                                                            |
     +-----------------------+--------------------------------------------------------------------+
 
 
@@ -13616,19 +13628,19 @@ This implementaion is based on the algorithm proposed by J. Yang, A. Hore and O.
    xf::cv::LTM<IN_TYPE, OUT_TYPE, BLOCK_HEIGHT, BLOCK_WIDTH, ROWS, COLS, NPC>::process(xf::cv::Mat<IN_TYPE, ROWS, COLS, NPC>& in,
                         int block_rows,
                         int block_cols,
-                        XF_CTUNAME(IN_TYPE, NPC) omin_r[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omax_r[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omin_w[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omax_w[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omin_r[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omax_r[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omin_w[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omax_w[MinMaxVArrSize][MinMaxHArrSize],
                         xf::cv::Mat<OUT_TYPE, ROWS, COLS, NPC>& out)
     
    Overlaoded processing member function:
    
    xf::cv::LTM<IN_TYPE, OUT_TYPE, BLOCK_HEIGHT, BLOCK_WIDTH, ROWS, COLS, NPC>::process(xf::cv::Mat<IN_TYPE, ROWS, COLS, NPC>& in,
-                        XF_CTUNAME(IN_TYPE, NPC) omin_r[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omax_r[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omin_w[MinMaxVArrSize][MinMaxHArrSize],
-                        XF_CTUNAME(IN_TYPE, NPC) omax_w[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omin_r[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omax_r[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omin_w[MinMaxVArrSize][MinMaxHArrSize],
+                        XF_CTUNAME(BILINEAR_INTERPOLATE_TYPE_C, NPC) omax_w[MinMaxVArrSize][MinMaxHArrSize],
                         xf::cv::Mat<OUT_TYPE, ROWS, COLS, NPC>& out)
 
 
