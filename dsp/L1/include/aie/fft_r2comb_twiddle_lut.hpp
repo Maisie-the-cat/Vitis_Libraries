@@ -17,12 +17,7 @@
 #ifndef __FFT_R2COMB_TWIDDLE_LUT_H__
 #define __FFT_R2COMB_TWIDDLE_LUT_H__
 
-#ifndef INLINE_DECL
-#define INLINE_DECL inline __attribute__((always_inline))
-#endif
-#ifndef NOINLINE_DECL
-#define NOINLINE_DECL inline __attribute__((noinline))
-#endif
+#include "device_defs.h"
 
 // The values in this file were created using twiddle.c, then hand copied over.
 // namespace xf { namespace dsp { namespace aie { namespace fft {
