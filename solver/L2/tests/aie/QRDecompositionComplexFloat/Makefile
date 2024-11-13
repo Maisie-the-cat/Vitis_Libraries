@@ -381,6 +381,17 @@ else
 xclbin: check_vpp check_sysroot  pre_build $(BINARY_CONTAINERS)
 endif
 
+
+
+vss: all build_vss
+
+build_vss:
+ifeq ($(TARGET), hw)
+	$(MAKE) -C vss LIBADF=../$(AIE_CONTAINER) XO=../$(TEMP_DIR)/vck190_test_harness.xo
+else
+	$(ECHO) "Please use TARGET=hw"
+endif
+
 #################### Parameterized File Generation ##########################
 
 gen_instances: $(GENERATED_FILES)
